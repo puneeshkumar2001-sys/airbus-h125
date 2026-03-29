@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVerse – Learn by Living It</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2235;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e6b5;
+    --text: #f0f4ff;
+    --muted: #8892aa;
+    --border: rgba(108,99,255,0.2);
+    --glow: 0 0 32px rgba(108,99,255,0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ====== STARS BG ====== */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(67,230,181,0.06) 0%, transparent 50%);
+  }
+  .stars::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.7) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.12;
+    animation: twinkle 8s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from{opacity:0.08} to{opacity:0.18} }
+
+  /* ====== SCREENS ====== */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    max-width: 480px;
+    margin: 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeUp 0.5s ease both;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+
+  /* ====== LOGO ====== */
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .logo-sub {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ====== CARDS ====== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    box-shadow: var(--glow);
+  }
+  .card h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .card p { color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+
+  /* ====== BUTTONS ====== */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px 24px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,99,255,0.5); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost {
+    background: var(--card2);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, var(--accent3), #22c55e);
+    color: #0a0e1a;
+    font-weight: 800;
+  }
+
+  /* ====== INPUTS ====== */
+  select, input {
+    width: 100%;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border 0.2s;
+    appearance: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .form-group { margin-bottom: 20px; }
+
+  /* ====== INTEREST CHIPS ====== */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .chip {
+    padding: 8px 16px;
+    border-radius: 50px;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.selected {
+    background: rgba(108,99,255,0.2);
+    border-color: var(--accent);
+    color: #a89fff;
+  }
+
+  /* ====== PHOTO UPLOAD ====== */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--card2);
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: rgba(108,99,255,0.05); }
+  .upload-zone.uploaded {
+    border-color: var(--accent3);
+    background: rgba(67,230,181,0.05);
+  }
+  .upload-icon { font-size: 3rem; margin-bottom: 12px; }
+  .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  /* ====== PREVIEW AVATAR ====== */
+  .avatar-preview {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 20px rgba(108,99,255,0.4);
+  }
+
+  /* ====== CLASS GRID ====== */
+  .class-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-top: 16px; }
+  .class-btn {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .class-btn:hover, .class-btn.selected {
+    background: rgba(108,99,255,0.18);
+    border-color: var(--accent);
+    color: #a89fff;
+    transform: scale(1.05);
+  }
+  .class-btn span { font-size: 0.62rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  /* ====== SUBJECTS ====== */
+  .subject-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 16px; }
+  .subject-card {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .subject-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--glow);
+  }
+  .subject-icon { font-size: 2rem; margin-bottom: 8px; }
+  .subject-name { font-weight: 800; font-size: 0.9rem; }
+  .subject-topics { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  /* ====== VIDEO PREVIEW ====== */
+  .video-scene {
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(160deg, #0d2137, #0e3d2e);
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--glow);
+  }
+  .ocean {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(14,120,200,0.6), rgba(8,60,110,0.9));
+    border-radius: 0 0 18px 18px;
+    animation: wave 3s ease-in-out infinite;
+  }
+  .wave-top {
+    position: absolute;
+    bottom: 48%;
+    width: 110%;
+    left: -5%;
+    height: 30px;
+    background: rgba(50,160,230,0.4);
+    border-radius: 50%;
+    animation: waveroll 2.5s ease-in-out infinite;
+  }
+  @keyframes wave { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes waveroll { 0%,100%{transform:scaleX(1) translateX(0)} 50%{transform:scaleX(1.05) translateX(-10px)} }
+  .boat {
+    position: absolute;
+    bottom: 44%;
+    font-size: 3rem;
+    animation: bob 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+  }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-8px) rotate(1deg)} }
+  .student-avatar {
+    position: absolute;
+    bottom: 46%;
+    right: 30%;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    object-fit: cover;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+    animation: bob 2.5s ease-in-out infinite;
+    background: linear-gradient(135deg,#6c63ff,#43e6b5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+  }
+  .concept-bubble {
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .arrows-up {
+    position: absolute;
+    left: 22%;
+    bottom: 30%;
+    font-size: 1.4rem;
+    animation: floatUp 1.5s ease-in-out infinite;
+    color: var(--accent3);
+    font-weight: 900;
+  }
+  @keyframes floatUp { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-30px)} }
+  @keyframes pulse { 0%,100%{opacity:1;transform:translateX(-50%) scale(1)} 50%{opacity:0.85;transform:translateX(-50%) scale(1.02)} }
+
+  .ar-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    background: linear-gradient(135deg,var(--accent),var(--accent2));
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .concept-list {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .concept-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .concept-item:last-child { border-bottom: none; }
+  .concept-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    flex-shrink: 0;
+  }
+
+  /* ====== PARENTAL CONSENT ====== */
+  .consent-box {
+    background: rgba(255,165,0,0.07);
+    border: 1.5px solid rgba(255,165,0,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .consent-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .consent-box h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 4px; color: #ffc06b; }
+  .consent-box p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--card2);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .checkbox-row input[type=checkbox] {
+    width: 20px; height: 20px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .checkbox-row span { font-size: 0.88rem; font-weight: 600; }
+
+  /* ====== PROGRESS BAR ====== */
+  .progress-bar { 
+    width: 100%;
+    height: 4px;
+    background: var(--card2);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ====== GAP UTILS ====== */
+  .mt4 { margin-top: 4px; }
+  .mt8 { margin-top: 8px; }
+  .mt12 { margin-top: 12px; }
+  .mt16 { margin-top: 16px; }
+  .mt20 { margin-top: 20px; }
+  .mt24 { margin-top: 24px; }
+
+  .flex-row { display: flex; gap: 10px; }
+  .flex1 { flex: 1; }
+
+  /* ====== HOME DASHBOARD ====== */
+  .streak-bar {
+    background: linear-gradient(135deg, rgba(255,101,132,0.15), rgba(108,99,255,0.15));
+    border: 1px solid rgba(255,101,132,0.3);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .streak-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .lesson-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+  .lesson-card:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateX(4px); }
+  .lesson-thumb {
+    width: 60px; height: 60px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+  }
+  .lesson-info h4 { font-weight: 800; font-size: 0.92rem; }
+  .lesson-info p { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
+  .lesson-badge {
+    margin-left: auto;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .lesson-badge.new { background: rgba(67,230,181,0.15); color: var(--accent3); }
+  .lesson-badge.ar { background: rgba(255,101,132,0.15); color: var(--accent2); }
+
+  /* NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 16px;
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item span { font-size: 1.4rem; }
+
+  /* headings */
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- ===== SCREEN 0: WELCOME ===== -->
+<div class="screen active" id="s0">
+  <div class="logo">EduVerse</div>
+  <p class="logo-sub">Learn by Living It</p>
+
+  <div class="card" style="text-align:center">
+    <div style="font-size:5rem;margin-bottom:16px">🌍</div>
+    <h2 style="font-size:1.6rem;margin-bottom:12px">You're the hero<br>of every lesson</h2>
+    <p>We put <strong>YOU</strong> inside the science, math, and history concepts — as animated videos. Buoyancy? You're on the boat. Photosynthesis? You're the plant. History? You're there.</p>
+    <div style="margin-top:24px">
+      <button class="btn btn-primary" onclick="go(1)">🚀 Start My Journey</button>
+      <button class="btn btn-outline mt8" onclick="go('login')">I already have an account</button>
+    </div>
+  </div>
+
+  <p style="color:var(--muted);font-size:0.78rem;margin-top:24px;text-align:center">
+    Designed for Class 6–10 · Parental consent required · Safe & private
+  </p>
+</div>
+
+<!-- ===== SCREEN 1: CLASS SELECTION ===== -->
+<div class="screen" id="s1">
+  <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+  <div style="width:100%">
+    <div class="logo" style="font-size:1.6rem;margin-bottom:2px">EduVerse</div>
+    <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:8px">Which class are you in? 🎒</h2>
+    <p style="color:var(--muted);margin-bottom:24px;font-size:0.9rem">We'll personalise everything for your grade</p>
+    <div class="class-grid">
+      <div class="class-btn" onclick="selectClass(6)">6<span>Class</span></div>
+      <div class="class-btn" onclick="selectClass(7)">7<span>Class</span></div>
+      <div class="class-btn" onclick="selectClass(8)">8<span>Class</span></div>
+      <div class="class-btn" onclick="selectClass(9)">9<span>Class</span></div>
+      <div class="class-btn" onclick="selectClass(10)">10<span>Class</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: INTERESTS ===== -->
+<div class="screen" id="s2">
+  <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+  <div style="width:100%">
+    <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:8px">What do you love? ❤️</h2>
+    <p style="color:var(--muted);margin-bottom:4px;font-size:0.9rem">We'll put your interests <strong>inside your lessons</strong></p>
+    <p style="color:var(--muted);margin-bottom:24px;font-size:0.82rem">Example: Love cricket? You'll learn projectile motion on a cricket pitch!</p>
+    
+    <p class="section-title">🎮 Games</p>
+    <div class="chips">
+      <div class="chip" onclick="toggleChip(this)">⚽ Football</div>
+      <div class="chip" onclick="toggleChip(this)">🏏 Cricket</div>
+      <div class="chip" onclick="toggleChip(this)">🏀 Basketball</div>
+      <div class="chip" onclick="toggleChip(this)">🎮 Video Games</div>
+      <div class="chip" onclick="toggleChip(this)">♟️ Chess</div>
+    </div>
+    <p class="section-title mt20">🎬 Movies & Shows</p>
+    <div class="chips">
+      <div class="chip" onclick="toggleChip(this)">🦸 Superhero</div>
+      <div class="chip" onclick="toggleChip(this)">🚀 Sci-Fi</div>
+      <div class="chip" onclick="toggleChip(this)">🐉 Fantasy</div>
+      <div class="chip" onclick="toggleChip(this)">😂 Comedy</div>
+      <div class="chip" onclick="toggleChip(this)">🎵 Music</div>
+    </div>
+    <p class="section-title mt20">🌟 Other</p>
+    <div class="chips">
+      <div class="chip" onclick="toggleChip(this)">🚀 Space</div>
+      <div class="chip" onclick="toggleChip(this)">🌊 Ocean</div>
+      <div class="chip" onclick="toggleChip(this)">🦁 Animals</div>
+      <div class="chip" onclick="toggleChip(this)">🍕 Food</div>
+      <div class="chip" onclick="toggleChip(this)">✈️ Travel</div>
+      <div class="chip" onclick="toggleChip(this)">🤖 Robots</div>
+    </div>
+    <button class="btn btn-primary mt24" onclick="go(3)">Next →</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: PHOTO UPLOAD ===== -->
+<div class="screen" id="s3">
+  <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+  <div style="width:100%">
+    <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:8px">Add your photo 🤳</h2>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:0.9rem">Your face will appear inside learning videos — like YOU are really there!</p>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" accept="image/*" onchange="handlePhoto(this)">
+      <div id="uploadContent">
+        <div class="upload-icon">📸</div>
+        <p style="font-weight:700">Tap to upload your photo</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">Clear face photo works best</p>
+      </div>
+    </div>
+
+    <div style="background:rgba(67,230,181,0.06);border:1px solid rgba(67,230,181,0.2);border-radius:12px;padding:14px;margin-top:16px">
+      <p style="font-size:0.82rem;color:var(--accent3);font-weight:700">🔒 Your photo is 100% safe</p>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:4px">Used only to create your learning videos. Never shared. Stored securely.</p>
+    </div>
+
+    <div class="flex-row mt20">
+      <button class="btn btn-ghost flex1" onclick="go(4)">Skip for now</button>
+      <button class="btn btn-primary flex1" onclick="go(4)">Looks Great! ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: PARENTAL CONSENT ===== -->
+<div class="screen" id="s4">
+  <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+  <div style="width:100%">
+    <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:8px">Parent/Guardian Approval 👨‍👩‍👧</h2>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:0.9rem">Since you're under 18, we need a parent or guardian to approve your account.</p>
+
+    <div class="consent-box mt4">
+      <div class="consent-icon">⚠️</div>
+      <div>
+        <h4>Required by law & for your safety</h4>
+        <p>COPPA / DPDP Act compliance. We take child privacy seriously. This step is to protect you.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="form-group">
+        <label>Parent/Guardian Name</label>
+        <input type="text" placeholder="Enter parent's full name">
+      </div>
+      <div class="form-group">
+        <label>Parent/Guardian Mobile Number</label>
+        <input type="tel" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;margin-top:-8px">An OTP will be sent to verify your parent's number</p>
+
+      <div class="checkbox-row mt12">
+        <input type="checkbox" id="c1">
+        <span>I (parent/guardian) consent to this account being created for my child</span>
+      </div>
+      <div class="checkbox-row mt8">
+        <input type="checkbox" id="c2">
+        <span>I agree to EduVerse's Privacy Policy & Terms of Use</span>
+      </div>
+      <div class="checkbox-row mt8">
+        <input type="checkbox" id="c3">
+        <span>I understand my child's photo will be used to personalise learning videos</span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary mt24" onclick="go(5)">Send OTP to Parent 📱</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 5: READY! ===== -->
+<div class="screen" id="s5">
+  <div style="text-align:center;width:100%">
+    <div style="font-size:5rem;margin-bottom:16px;animation:pulse 1.5s ease-in-out infinite">🎉</div>
+    <h2 style="font-size:2rem;font-weight:900;margin-bottom:12px;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent">You're all set!</h2>
+    <p style="color:var(--muted);font-size:0.95rem;line-height:1.7;margin-bottom:28px">Your personalised EduVerse experience is ready.<br>Time to learn by <strong style="color:var(--text)">living the concepts</strong>!</p>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:left;margin-bottom:24px">
+      <div class="concept-item"><div class="concept-dot"></div> Your interests have been mapped to all subjects</div>
+      <div class="concept-item"><div class="concept-dot"></div> Your AI avatar is ready to star in videos</div>
+      <div class="concept-item"><div class="concept-dot"></div> Class 8 curriculum is loaded</div>
+      <div class="concept-item"><div class="concept-dot" style="background:var(--accent2)"></div> AR/VR mode unlocks as you progress</div>
+    </div>
+
+    <button class="btn btn-success" onclick="go('home')" style="font-size:1.1rem;padding:18px">Let's Learn! 🚀</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: HOME DASHBOARD ===== -->
+<div class="screen" id="shome" style="padding-bottom:80px">
+  <div style="width:100%">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <p style="color:var(--muted);font-size:0.82rem;font-weight:700">GOOD MORNING,</p>
+        <h2 style="font-size:1.4rem;font-weight:900">Arjun 👋</h2>
+      </div>
+      <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:1.4rem;border:2px solid var(--border)">🧑</div>
+    </div>
+
+    <div class="streak-bar">
+      <div>
+        <p style="font-size:0.8rem;color:var(--muted);font-weight:700">🔥 STREAK</p>
+        <div class="streak-num">7</div>
+        <p style="font-size:0.78rem;color:var(--muted)">days in a row</p>
+      </div>
+      <div style="text-align:right">
+        <p style="font-size:0.8rem;color:var(--muted);font-weight:700">⭐ XP TODAY</p>
+        <div class="streak-num" style="color:var(--accent3)">240</div>
+        <p style="font-size:0.78rem;color:var(--muted)">/ 300 goal</p>
+      </div>
+    </div>
+
+    <p class="section-title">📺 Continue Watching</p>
+    <div class="lesson-card" onclick="go('video')">
+      <div class="lesson-thumb">🚢</div>
+      <div class="lesson-info">
+        <h4>Buoyancy & Archimedes Principle</h4>
+        <p>Science · Class 8 · 8 min left</p>
+      </div>
+      <div class="lesson-badge ar">AR</div>
+    </div>
+
+    <p class="section-title mt16">🆕 New for You</p>
+    <div class="lesson-card">
+      <div class="lesson-thumb">⚡</div>
+      <div class="lesson-info">
+        <h4>Electricity — Cricket Scoreboard</h4>
+        <p>Science · Class 8 · 12 min</p>
+      </div>
+      <div class="lesson-badge new">NEW</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-thumb">🌍</div>
+      <div class="lesson-info">
+        <h4>Tectonic Plates — Space View</h4>
+        <p>Geography · Class 8 · 15 min</p>
+      </div>
+      <div class="lesson-badge">VIDEO</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-thumb">📐</div>
+      <div class="lesson-info">
+        <h4>Algebra — Football Field Problem</h4>
+        <p>Math · Class 8 · 10 min</p>
+      </div>
+      <div class="lesson-badge new">NEW</div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active"><span>🏠</span>Home</div>
+    <div class="nav-item" onclick="go('subjects')"><span>📚</span>Subjects</div>
+    <div class="nav-item"><span>🥽</span>AR/VR</div>
+    <div class="nav-item"><span>🏆</span>Progress</div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: VIDEO LESSON ===== -->
+<div class="screen" id="svideo" style="padding-bottom:80px">
+  <div style="width:100%">
+    <button onclick="go('home')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.85rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:4px">← Back</button>
+    
+    <!-- Animated video preview -->
+    <div class="video-scene">
+      <div style="position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,#0d2137,#1a4c6e);display:flex;align-items:center;justify-content:center">
+        <div style="font-size:2.5rem;opacity:0.4">☁️</div>
+        <div style="font-size:3rem;margin:0 20px;opacity:0.5">☁️</div>
+        <div style="font-size:1.8rem;opacity:0.3">☁️</div>
+      </div>
+      <div class="ocean"></div>
+      <div class="wave-top"></div>
+      <div class="boat">⛵</div>
+      <div class="student-avatar">🧑</div>
+      <div class="concept-bubble">Upward Buoyant Force = Weight of Water Displaced</div>
+      <div class="arrows-up">↑↑</div>
+      <div style="position:absolute;bottom:10px;left:12px;font-size:0.7rem;color:rgba(255,255,255,0.6)">▶ 4:32 / 12:45</div>
+      <div class="ar-badge">🥽 AR Ready</div>
+    </div>
+
+    <!-- Concept info -->
+    <div class="card mt16">
+      <h2>Buoyancy & Archimedes Principle</h2>
+      <p style="margin-top:6px">YOU are on a boat in the Arabian Sea. As the boat floats, we explore <strong>why</strong> it doesn't sink — with forces, calculations, and real examples.</p>
+
+      <div class="concept-list">
+        <p style="font-weight:800;font-size:0.88rem;margin-bottom:8px;color:var(--muted)">IN THIS VIDEO:</p>
+        <div class="concept-item"><div class="concept-dot"></div>What is Buoyant Force?</div>
+        <div class="concept-item"><div class="concept-dot"></div>Archimedes Principle explained on YOUR boat</div>
+        <div class="concept-item"><div class="concept-dot"></div>Why do ships made of steel float?</div>
+        <div class="concept-item"><div class="concept-dot"></div>Calculate: Will this object float or sink?</div>
+        <div class="concept-item"><div class="concept-dot" style="background:var(--accent2)"></div>🥽 AR: Step into the boat yourself</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,101,132,0.07);border:1px solid rgba(255,101,132,0.25);border-radius:14px;padding:16px;margin-top:14px;display:flex;gap:12px;align-items:center">
+      <div style="font-size:2rem">🥽</div>
+      <div>
+        <p style="font-weight:800;font-size:0.9rem;color:var(--accent2)">AR/VR Coming Soon</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:3px">Soon you'll <em>physically stand</em> on the boat and feel the waves as you learn buoyancy.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="go('home')"><span>🏠</span>Home</div>
+    <div class="nav-item" onclick="go('subjects')"><span>📚</span>Subjects</div>
+    <div class="nav-item"><span>🥽</span>AR/VR</div>
+    <div class="nav-item"><span>🏆</span>Progress</div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: SUBJECTS ===== -->
+<div class="screen" id="ssubjects" style="padding-bottom:80px">
+  <div style="width:100%">
+    <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:4px">All Subjects 📚</h2>
+    <p style="color:var(--muted);font-size:0.88rem;margin-bottom:20px">Class 8 · Personalised to your interests</p>
+    <div class="subject-grid">
+      <div class="subject-card" onclick="go('home')">
+        <div class="subject-icon">🔬</div>
+        <div class="subject-name">Science</div>
+        <div class="subject-topics">18 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">📐</div>
+        <div class="subject-name">Mathematics</div>
+        <div class="subject-topics">22 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">🌍</div>
+        <div class="subject-name">Geography</div>
+        <div class="subject-topics">12 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">📜</div>
+        <div class="subject-name">History</div>
+        <div class="subject-topics">16 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">⚗️</div>
+        <div class="subject-name">Chemistry</div>
+        <div class="subject-topics">14 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">🧬</div>
+        <div class="subject-name">Biology</div>
+        <div class="subject-topics">20 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">🌐</div>
+        <div class="subject-name">Civics</div>
+        <div class="subject-topics">10 topics</div>
+      </div>
+      <div class="subject-card">
+        <div class="subject-icon">🔤</div>
+        <div class="subject-name">English</div>
+        <div class="subject-topics">15 topics</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="go('home')"><span>🏠</span>Home</div>
+    <div class="nav-item active"><span>📚</span>Subjects</div>
+    <div class="nav-item"><span>🥽</span>AR/VR</div>
+    <div class="nav-item"><span>🏆</span>Progress</div>
+  </div>
+</div>
+
+<script>
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const map = { home:'shome', video:'svideo', subjects:'ssubjects', login:'s1', 1:'s1',2:'s2',3:'s3',4:'s4',5:'s5' };
+  const target = typeof id === 'string' && id.startsWith('s') ? id : (map[id] || 's' + id);
+  const el = document.getElementById(target);
+  if(el) { el.classList.add('active'); window.scrollTo(0,0); }
+}
+
+function selectClass(n) {
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('selected'));
+  event.target.closest('.class-btn').classList.add('selected');
+  setTimeout(() => go(2), 300);
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+function handlePhoto(input) {
+  if(input.files && input.files[0]) {
+    const z = document.getElementById('uploadZone');
+    z.classList.add('uploaded');
+    z.querySelector('#uploadContent').innerHTML = `<div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:2rem;border:3px solid var(--accent3)">🧑</div><div style="text-align:left"><p style="font-weight:800;color:var(--accent3)">Photo uploaded! ✓</p><p style="font-size:0.78rem;color:var(--muted)">Your AI avatar is ready</p></div></div>`;
+  }
+}
+</script>
+</body>
+</html>
